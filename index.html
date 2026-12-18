@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>WebScout AI</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif;padding:20px}
+
+header{padding:20px 0}
+
+h1{color:#63a4ff;margin-bottom:5px}
+
+.sub{color:#9ba9bd}
+
+.card{background:#1c2638;padding:18px;border-radius:14px;margin:15px 0}
+
+input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:0;font-size:15px}
+
+input,select{background:#303c50;color:white}
+
+button{background:#3478f6;color:white;font-weight:bold}
+
+.lead{border-top:1px solid #39465b;padding:12px 0}
+
+.small{color:#aab7ca;font-size:13px}
+
+.delete{background:#a33b48}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🔎 WebScout AI</h1>
+
+<div class="sub">Your business prospecting dashboard</div>
+
+</header>
+
+<div class="card">
+
+<h2>📊 Your Leads</h2>
+
+<p id="count">0 businesses found</p>
+
+<p id="interested">0 interested businesses</p>
+
+</div>
+
+<div class="card">
+
+<h2>➕ Add a Business</h2>
+
+<input id="name" placeholder="Business name">
+
+<input id="phone" placeholder="Business phone number">
+
+<input id="website" placeholder="Website URL (if any)">
+
+<select id="type">
+
+<option>Barbershop</option>
+
+<option>Plumber</option>
+
+<option>Roofer</option>
+
+<option>Cleaner</option>
+
+<option>Landscaper</option>
+
+<option>Other</option>
+
+</select>
+
+<input id="issue" placeholder="Verified website issue">
+
+<button onclick="addLead()">Save Business</button>
+
+</div>
+
+<div class="card">
+
+<h2>📋 Your Business List</h2>
+
+<div id="leads"></div>
+
+</div>
+
+<script>
+
+let leads=JSON.parse(localStorage.getItem("webscout_leads")||"[]");
+
+function save(){
+
+ localStorage.setItem("webscout_leads",JSON.stringify(leads));
+
+ render();
+
+}
+
+function addLead(){
+
+ const name=document.getElementById("name").value.trim();
+
+ if(!name){alert("Enter a business name first.");return;}
+
+ leads.push({
+
+ id:Date.now(),
+
+ name,
+
+ phone:document.getElementById("phone").value.trim(),
+
+ website:document.getElementById("website").value.trim(),
+
+ type:document.getElementById("type").value,
+
+ issue:document.getElementById("issue").value.trim(),
+
+ status:"New"
+
+ });
+
+ ["name","phone","website","issue"].forEach(id=>{
+
+ document.getElementById(id).value="";
+
+ });
+
+ save();
+
+}
+
+function updateStatus(id,value){
+
+ const lead=leads.find(x=>x.id===id);
+
+ if(lead){lead.status=value;save();}
+
+}
+
+function removeLead(id){
+
+ if(confirm("Delete this business?")){
+
+ leads=leads.filter(x=>x.id!==id);
+
+ save();
+
+ }
+
+}
+
+function render(){
+
+ document.getElementById("count").textContent=
+
+ leads.length+" businesses found";
+
+ document.getElementById("interested").textContent=
+
+ leads.filter(x=>x.status==="Interested").length+
+
+ " interested businesses";
+
+ const area=document.getElementById("leads");
+
+ area.innerHTML="";
+
+ if(!leads.length){
+
+ area.innerHTML="<p class='small'>No businesses yet. Add your first lead above!</p>";
+
+ return;
+
+ }
+
+ leads.forEach(x=>{
+
+ const div=document.createElement("div");
+
+ div.className="lead";
+
+ const title=document.createElement("strong");
+
+ title.textContent=x.name;
+
+ const details=document.createElement("p");
+
+ details.className="small";
+
+ details.textContent=x.type+" | "+(x.phone||"No phone added");
+
+ const website=document.createElement("p");
+
+ website.className="small";
+
+ website.textContent="Website: "+(x.website||"Not listed");
+
+ const issue=document.createElement("p");
+
+ issue.className="small";
+
+ issue.textContent="Issue: "+(x.issue||"Not checked");
+
+ const status=document.createElement("select");
+
+ ["New","To Review","Contacted","Interested","Not Interested"].forEach(s=>{
+
+ const option=document.createElement("option");
+
+ option.value=s;
+
+ option.textContent=s;
+
+ status.appendChild(option);
+
+ });
+
+ status.value=x.status;
+
+ status.onchange=()=>updateStatus(x.id,status.value);
+
+ const del=document.createElement("button");
+
+ del.className="delete";
+
+ del.textContent="Delete Lead";
+
+ del.onclick=()=>removeLead(x.id);
+
+ div.append(title,details,website,issue,status,del);
+
+ area.appendChild(div);
+
+ });
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
